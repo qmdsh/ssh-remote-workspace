@@ -1,14 +1,16 @@
 {
-  "protocol": 1,
+  "protocol": 2,
+  "version": "0.2.0",
   "note": "SHA-256 digests of the bundled lightweight Go helper binaries. Verify after rebuild: shasum -a 256 bin/dsh-helper-linux-*",
+  "features": ["guarded-fs", "process-streams", "pty", "landlock-sandbox", "hkdf-aes-gcm-seals"],
   "binaries": {
     "dsh-helper-linux-amd64": {
       "url": "linux/x86_64",
-      "sha256": "3187cfa31c533a8dd0b003bd0c9684da20ecdde7d9a14be11f6500525e64dd68"
+      "sha256": "0ce9be889b499ec8d65bd9c429e4617110efb0cb71d06f50d9a6bd0d8e63f13b"
     },
     "dsh-helper-linux-arm64": {
       "url": "linux/aarch64",
-      "sha256": "039a10edc41f351e41ac01607c3dbacbe6ba46beff3293615c106fc9a33b4551"
+      "sha256": "0599cfa995f5d3d2365396ef494997be124e91a0c6b1c0f7dd4c4b87b602ac08"
     }
   }
 }

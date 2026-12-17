@@ -27,8 +27,8 @@ test('encodeFrame handles multi-byte UTF-8 payload lengths', () => {
   assert.equal(frame.readUInt32BE(0), Buffer.byteLength(JSON.stringify({ type: 'request', id: '1', method: 'exec', params: { command: 'echo 中文' } })))
 })
 
-test('protocol version is pinned to the Go helper v1', () => {
-  assert.equal(HELPER_PROTOCOL, 1)
+test('protocol version is pinned to the Go helper v2', () => {
+  assert.equal(HELPER_PROTOCOL, 2)
 })
 
 test('RemoteOperationError preserves typed error codes', () => {

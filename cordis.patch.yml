@@ -16,3 +16,8 @@
         requestTimeoutMs: 30000
         leaseMs: 30000
         maxOutputBytes: 131072
+        # Landlock sandbox on Linux; false to disable. The default confines
+        # writes to the workspace and reads to standard system directories.
+        # sandbox:
+        #   readOnlyDirs: [/bin, /sbin, /lib, /lib64, /usr]
+        #   readOnlyFiles: [/etc/resolv.conf, /etc/hosts, /etc/passwd]
