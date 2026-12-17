@@ -1,0 +1,14 @@
+{
+  "protocol": 1,
+  "note": "SHA-256 digests of the bundled lightweight Go helper binaries. Verify after rebuild: shasum -a 256 bin/dsh-helper-linux-*",
+  "binaries": {
+    "dsh-helper-linux-amd64": {
+      "url": "linux/x86_64",
+      "sha256": "3187cfa31c533a8dd0b003bd0c9684da20ecdde7d9a14be11f6500525e64dd68"
+    },
+    "dsh-helper-linux-arm64": {
+      "url": "linux/aarch64",
+      "sha256": "039a10edc41f351e41ac01607c3dbacbe6ba46beff3293615c106fc9a33b4551"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+# DSH bundle patch for ssh-remote-workspace.
+#
+# The row below intentionally ships without a host/workspace: the plugin loads
+# inert until you override this row by id in your profile's cordis.patch.yml.
+# See README.zh.md for the exact override snippet.
+- insert:
+    - id: ssh-remote-workspace
+      name: ssh-remote-workspace
+      config:
+        # Override these in your profile patch (this bundle layer is not edited):
+        host: ""
+        workspace: ""
+        sshArgs: []
+        # helperPath: "~/.dsh/bin/dsh-helper"
+        deploy: true
+        requestTimeoutMs: 30000
+        leaseMs: 30000
+        maxOutputBytes: 131072

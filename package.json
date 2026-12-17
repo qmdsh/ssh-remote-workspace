@@ -1,0 +1,56 @@
+{
+  "name": "ssh-remote-workspace",
+  "version": "0.1.0",
+  "description": "轻量 SSH 远程工作区：通过 OpenSSH 部署 Go helper（无需远端 Node，约 2.5MB），为 DSH 智能体提供远程 exec / 读文件 / 列目录工具。",
+  "type": "module",
+  "main": "lib/index.js",
+  "files": [
+    "lib",
+    "bin",
+    "scripts",
+    "native",
+    "docs",
+    "cordis.patch.yml",
+    "README.md",
+    "README.zh.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": "./lib/index.js",
+    "./helper-client": "./lib/helper-client.js",
+    "./bootstrap": "./lib/bootstrap.js",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  },
+  "engines": {
+    "dsh": ">=0.2.0 <0.4.0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.2.0",
+    "@deepseek-ai/dsh-tools": ">=0.2.0 <0.4.0"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build:helper": "bash scripts/build-helper.sh"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "ssh",
+    "remote-workspace",
+    "go-helper"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/qmdsh/ssh-remote-workspace.git"
+  },
+  "homepage": "https://github.com/qmdsh/ssh-remote-workspace#readme"
+}
