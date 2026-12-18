@@ -2,7 +2,7 @@
 
 [中文](README.zh.md) | English
 
-**A lightweight SSH remote-workspace plugin for DeepSeek Harness (v0.2.0).** It deploys a Go helper (~2.9 MB, **no Node required on the remote host**) over OpenSSH, giving the DSH agent file read/write, an interactive PTY, long-running processes, a Linux sandbox, and sealed output streams.
+**A lightweight SSH remote-workspace plugin for DeepSeek Harness (v0.2.1).** It deploys a Go helper (~2.9 MB, **no Node required on the remote host**) over OpenSSH, giving the DSH agent file read/write, an interactive PTY, long-running processes, a Linux sandbox, and sealed output streams.
 
 ## Why
 
@@ -10,7 +10,7 @@ Upstream DSH ships a full POSIX SSH provider family (`dsh-ssh` + `fs-ssh` + `sub
 
 > Protocol: private `protocol: 2` (4-byte big-endian length + JSON frame), **not compatible** with `@deepseek-ai/dsh-ssh@0.2.2+` (v3). The plugin carries its own protocol client; both can coexist in a profile but are not interchangeable.
 
-## Tools (v0.2.0)
+## Tools (v0.2.1)
 
 | Tool | Purpose |
 |---|---|
