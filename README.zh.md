@@ -2,7 +2,7 @@
 
 [English](README.md) | 中文
 
-**DeepSeek Harness 的轻量 SSH 远程工作区插件（v0.2.2）。** 通过 OpenSSH 部署一个 Go helper（约 2.9 MB，远端**无需 Node**），为 DSH 智能体提供文件读写、交互式 PTY、长驻进程、Linux 沙箱与带封印的输出流。
+**DeepSeek Harness 的轻量 SSH 远程工作区插件（v0.2.3）。** 通过 OpenSSH 部署一个 Go helper（约 2.9 MB，远端**无需 Node**），为 DSH 智能体提供文件读写、交互式 PTY、长驻进程、Linux 沙箱与带封印的输出流。
 
 ## 为什么要做这个
 
@@ -10,7 +10,7 @@
 
 > 协议：私有 `protocol: 2`（4 字节大端长度 + JSON 帧），与 npm `@deepseek-ai/dsh-ssh@0.2.2+`（v3）**不兼容**。插件自带协议客户端，两套可在同一 profile 共存但不可互换。
 
-## 能力(v0.2.2)
+## 能力(v0.2.3)
 
 | 工具 | 说明 |
 |---|---|

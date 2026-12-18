@@ -1,6 +1,6 @@
 {
   "name": "ssh-remote-workspace",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "轻量 SSH 远程工作区：通过 OpenSSH 部署 Go helper（无需远端 Node，约 2.9MB），提供远程 exec / 文件读写删移 / PTY 交互 shell / 长驻进程 / Landlock 沙箱 / HKDF-AES-GCM 流封印。",
   "type": "module",
   "main": "lib/index.js",
