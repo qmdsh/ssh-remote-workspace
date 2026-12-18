@@ -112,6 +112,36 @@ test('connection CRUD, test probe and remote directory listing', async () => {
   }
 })
 
+test('connection API accepts password and private key auth fields', async () => {
+  const t = await setup()
+  try {
+    let r = await t.call('POST', '/connections', {
+      connection: { name: 'pwd', host: '10.0.0.2', user: 'root', port: 22, authType: 'password', password: 'pw', workspace: '/root' },
+    })
+    assert.equal(r.status, 200)
+    assert.equal(r.data.connection.authType, 'password')
+    assert.equal(r.data.connection.user, 'root')
+    assert.equal(r.data.connection.password, 'pw')
+
+    r = await t.call('POST', '/connections', {
+      connection: { name: 'key', host: '10.0.0.3', authType: 'privateKey', privateKeyMode: 'content', privateKeyContent: '-----BEGIN-----\nabc', workspace: '/home/u' },
+    })
+    assert.equal(r.status, 200)
+    assert.equal(r.data.connection.privateKeyMode, 'content')
+
+    r = await t.call('POST', '/connections', {
+      connection: { name: 'bad', host: '10.0.0.4', authType: 'password', workspace: '/root' },
+    })
+    assert.equal(r.status, 400)
+    assert.match(r.data.message, /密码/)
+
+    r = await t.call('GET', '/state')
+    assert.equal(r.data.connections.length, 2)
+  } finally {
+    await t.close()
+  }
+})
+
 test('adding an SSH workspace registers a DSH workspace, dedupes and removes cleanly', async () => {
   const t = await setup()
   try {

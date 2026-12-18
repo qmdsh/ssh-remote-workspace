@@ -1,7 +1,7 @@
 {
   "name": "ssh-remote-workspace",
-  "version": "0.3.0",
-  "description": "轻量 SSH 远程工作区：设置页管理多个 SSH 连接并把远端目录添加为 DSH 工作区（可在「选择工作区」中选择），通过 OpenSSH 部署 Go helper（无需远端 Node，约 2.9MB），提供远程 exec / 文件读写删移 / PTY 交互 shell / 长驻进程 / Landlock 沙箱 / HKDF-AES-GCM 流封印。",
+  "version": "0.4.0",
+  "description": "轻量 SSH 远程工作区：设置页管理多个 SSH 连接（密码 / 私钥文件 / 内联私钥 / ssh config 默认认证）并把远端目录添加为 DSH 工作区（可在「选择工作区」中选择），通过 OpenSSH 部署 Go helper（无需远端 Node，约 2.9MB），提供远程 exec / 文件读写删移 / PTY 交互 shell / 长驻进程 / Landlock 沙箱 / HKDF-AES-GCM 流封印。",
   "type": "module",
   "main": "lib/index.js",
   "files": [
@@ -22,7 +22,8 @@
     "./stream-security": "./lib/stream-security.js",
     "./package.json": "./package.json",
     "./tool-def": "./lib/tool-def.js",
-    "./client": "./lib/client.js"
+    "./client": "./lib/client.js",
+    "./ssh-auth": "./lib/ssh-auth.js"
   },
   "dsh": {
     "bundle": {

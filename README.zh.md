@@ -2,7 +2,7 @@
 
 [English](README.md) | 中文
 
-**DeepSeek Harness 的轻量 SSH 远程工作区插件（v0.3.0）。** 在 DSH 设置页管理**多个 SSH 连接**，把**远端目录添加为 DSH 工作区**（侧边栏与「选择工作区」里可直接选），会话中智能体自动通过 SSH 工具在远端读写文件、执行命令。底层用 OpenSSH 部署一个 Go helper（约 2.9 MB，远端**无需 Node**），并带交互式 PTY、长驻进程、Landlock 沙箱与流封印。
+**DeepSeek Harness 的轻量 SSH 远程工作区插件（v0.4.0）。** 在 DSH 设置页管理**多个 SSH 连接**，把**远端目录添加为 DSH 工作区**（侧边栏与「选择工作区」里可直接选），会话中智能体自动通过 SSH 工具在远端读写文件、执行命令。底层用 OpenSSH 部署一个 Go helper（约 2.9 MB，远端**无需 Node**），并带交互式 PTY、长驻进程、Landlock 沙箱与流封印。
 
 ## 为什么要做这个
 
@@ -13,7 +13,7 @@
 ## 使用（设置页闭环）
 
 1. 安装后重启 DSH，打开 **设置 → SSH 远程工作区**。
-2. 点击 **＋ 新增 SSH 连接**：填名称、SSH 目标（`~/.ssh/config` 的 Host 别名或 `user@host`）、可选端口 / 私钥文件、默认远端工作区、可写目录、是否启用沙箱与自动部署 helper（本机需已能免密 `ssh` 登录目标机）。
+2. 点击 **＋ 新增 SSH 连接**：填名称、SSH 主机（IP/主机名或 `~/.ssh/config` 的 Host 别名）、用户名、可选端口，选择**认证方式**——🔒 密码登录（自动通过 OpenSSH `SSH_ASKPASS` 回答密码）、🔑 私钥登录（私钥文件路径，或直接粘贴/导入私钥内容）、⚙️ 默认（走 ssh config / ssh-agent）；再填默认远端工作区、可写目录、是否启用沙箱与自动部署 helper。
 3. 卡片上点 **测试连接**：确认平台/架构/用户/home、默认工作区是否存在、helper 是否部署校验通过。
 4. 点 **＋ 选择远端目录添加为工作区**：在远端目录浏览器里选一个目录 → **添加为工作区**。它会在 `$DSH_HOME/ssh-remote-workspaces/` 下创建一个本地占位目录并注册成普通 DSH 工作区，名字形如 `SSH · 连接名 · 目录名`。
 5. 回到 DSH 主界面：该工作区出现在**左侧栏**和会话的**选择工作区**下拉里。选中它开会话，系统提示词会自动把连接与远端目录告诉智能体，智能体用 `ssh_*` 工具在远端工作（读写限制在该工作区对应的远端目录内）。
@@ -21,7 +21,7 @@
 
 工具都支持可选参数 `connection`（连接名称或 id），可在任意会话显式指定目标机器；省略时优先用当前会话所属 SSH 工作区的连接，否则用第一个连接。
 
-## 能力(v0.3.0)
+## 能力(v0.4.0)
 
 | 工具 | 说明 |
 |---|---|
@@ -80,7 +80,7 @@ dsh plugin --profile <name> add github:qmdsh/ssh-remote-workspace
 
 ## 配置项
 
-设置页里每条连接可配：名称、`host`（SSH 目标）、`port`、`identityFile`、默认远端 `workspace`、`writableRoots`（逗号分隔）、`sandbox`、`deploy`。profile 级高级项：
+设置页里每条连接可配：名称、`host`（主机/IP 或 ssh config 别名）、`user`、`port`、`authType`（`password` / `privateKey` / `default`）、`password`、`privateKeyMode`（`file` / `content`）、`identityFile`、`privateKeyContent`、默认远端 `workspace`、`writableRoots`（逗号分隔）、`sandbox`、`deploy`。profile 级高级项：
 
 | 字段 | 默认 | 说明 |
 |---|---|---|
@@ -97,7 +97,7 @@ dsh plugin --profile <name> add github:qmdsh/ssh-remote-workspace
 
 ## 安全模型
 
-- 认证与主机信任完全交给 OpenSSH；插件不读取、不保存、不转发凭据（私钥只把路径作为 `-i` 参数传给 ssh）。
+- 认证与主机信任交给 OpenSSH 执行；密码登录通过 `SSH_ASKPASS` 只把密码放进 `ssh` 子进程环境，内联私钥写入 `~/.dsh/ssh-keys/key-<hash>.pem`（0600），连接配置保存在 `~/.dsh/ssh-remote-workspace/config.json`（0600，仅本机）。凭据不会传给智能体工具或远端。
 - 每条连接是一次性会话；断线使未完成操作失效，不重放副作用。
 - helper 摘要部署后二次校验，不符拒绝连接。
 - 写操作有远端路径白名单；沙箱用内核白名单 + fail-closed；输出带 AEAD 封印。
@@ -106,7 +106,7 @@ dsh plugin --profile <name> add github:qmdsh/ssh-remote-workspace
 ## 开发
 
 ```sh
-npm test                          # 32 项测试（store / API / 插件挂载 / 客户端 bundle / 真实 helper 端到端）
+npm test                          # 40 项测试（store / ssh-auth / API / 插件挂载 / 客户端 bundle / 真实 helper 端到端）
 cd native/dsh-helper && go test   # Go 单元测试
 bash scripts/build-helper.sh      # 交叉编译 linux amd64/arm64
 ```

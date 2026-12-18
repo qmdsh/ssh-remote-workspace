@@ -16,6 +16,9 @@ function loadClient() {
         return [typeof initial === 'function' ? initial() : initial, () => {}]
       },
       useEffect() {},
+      useRef(initial) {
+        return { current: initial }
+      },
     }
     const sandbox = {
       window: { __ModuleLoader__: { load(definition) { loaded = definition } } },

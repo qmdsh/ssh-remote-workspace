@@ -2,7 +2,7 @@
 
 [中文](README.zh.md) | English
 
-**A lightweight SSH remote-workspace plugin for DeepSeek Harness (v0.3.0).** Manage **multiple SSH connections** in a DSH settings page and turn **remote directories into DSH workspaces** (selectable in the sidebar and the workspace picker). Inside such a session the agent automatically works on the remote host through the SSH tools. It deploys a Go helper (~2.9 MB, **no Node required on the remote host**) over OpenSSH, with an interactive PTY, long-running processes, a Linux sandbox, and sealed output streams.
+**A lightweight SSH remote-workspace plugin for DeepSeek Harness (v0.4.0).** Manage **multiple SSH connections** in a DSH settings page and turn **remote directories into DSH workspaces** (selectable in the sidebar and the workspace picker). Inside such a session the agent automatically works on the remote host through the SSH tools. It deploys a Go helper (~2.9 MB, **no Node required on the remote host**) over OpenSSH, with an interactive PTY, long-running processes, a Linux sandbox, and sealed output streams.
 
 ## Why
 
@@ -13,7 +13,7 @@ Upstream DSH ships a full POSIX SSH provider family (`dsh-ssh` + `fs-ssh` + `sub
 ## Usage (settings page loop)
 
 1. After installing, restart DSH and open **Settings → SSH Remote Workspace**.
-2. Click **＋ Add SSH connection**: name, SSH target (`~/.ssh/config` Host alias or `user@host`), optional port / identity file, default remote workspace, writable dirs, sandbox and helper auto-deploy. Passwordless `ssh` access from this machine is required.
+2. Click **＋ Add SSH connection**: name, SSH host (IP/hostname or `~/.ssh/config` Host alias), user, optional port, and an **auth type** — 🔒 password (answered automatically through OpenSSH `SSH_ASKPASS`), 🔑 private key (identity file path, or paste/import the key content), or ⚙️ default (ssh config / ssh-agent); plus default remote workspace, writable dirs, sandbox and helper auto-deploy.
 3. Click **Test connection** on the card: checks platform/arch/user/home, whether the default workspace exists, and that the helper is deployed and verified.
 4. Click **＋ Choose remote directory as workspace**: browse the remote tree, pick a directory → **Add as workspace**. A local anchor directory is created under `$DSH_HOME/ssh-remote-workspaces/` and registered as a normal DSH workspace named like `SSH · connection · dir`.
 5. Back in the main UI the workspace shows up in the **sidebar** and in the **workspace picker**. Starting a session there makes the system prompt tell the agent which connection and remote path it owns; the agent uses the `ssh_*` tools (writes confined to that remote workspace).
@@ -21,7 +21,7 @@ Upstream DSH ships a full POSIX SSH provider family (`dsh-ssh` + `fs-ssh` + `sub
 
 Every tool accepts an optional `connection` argument (name or id) to target a specific host; when omitted it prefers the connection of the current session's SSH workspace, otherwise the first connection.
 
-## Tools (v0.3.0)
+## Tools (v0.4.0)
 
 | Tool | Purpose |
 |---|---|
@@ -46,7 +46,7 @@ Lifecycle: the helper is deployed and connected lazily on the first tool call or
 ## Requirements
 
 - DSH installed (tested on `0.3.0-rc.3`; supports `>=0.2.0 <0.4.0`)
-- Local OpenSSH client with a trusted host key (the plugin enforces `BatchMode=yes` + `StrictHostKeyChecking=yes`; auth stays with ssh config / ssh-agent / identity files)
+- Local OpenSSH client (`ssh`); password login uses `SSH_ASKPASS_REQUIRE=force` (OpenSSH ≥ 8.4). Host keys use `StrictHostKeyChecking=accept-new` (trust on first use, refuse changed keys), overridable via the connection `sshArgs`
 - Linux remote (x86_64 / aarch64); sandbox needs kernel ≥ 5.13 (otherwise sandboxed processes are refused, non-sandboxed still run)
 - SSH user can write `~/.dsh/bin/` (or configured `helperPath`) on first deploy; or preinstall the helper and disable auto-deploy
 - **No macOS / Windows helper is shipped**
@@ -80,7 +80,7 @@ Connections and workspaces live in `$DSH_HOME/ssh-remote-workspace/config.json` 
 
 ## Configuration
 
-Per connection (settings page): name, `host` (SSH target), `port`, `identityFile`, default remote `workspace`, `writableRoots` (comma separated), `sandbox`, `deploy`. Profile-level advanced fields:
+Per connection (settings page): name, `host` (host/IP or ssh config alias), `user`, `port`, `authType` (`password` / `privateKey` / `default`), `password`, `privateKeyMode` (`file` / `content`), `identityFile`, `privateKeyContent`, default remote `workspace`, `writableRoots` (comma separated), `sandbox`, `deploy`. Profile-level advanced fields:
 
 | Field | Default | Meaning |
 |---|---|---|
@@ -97,7 +97,7 @@ Per connection (settings page): name, `host` (SSH target), `port`, `identityFile
 
 ## Security
 
-- Authentication and host trust stay entirely with OpenSSH; no credentials are read, stored or forwarded (an identity file is only passed to ssh as `-i`).
+- OpenSSH performs authentication and host trust. Passwords are answered via `SSH_ASKPASS` and handed only to the ssh child process environment; inline private keys are materialized at `~/.dsh/ssh-keys/key-<hash>.pem` (0600); connection settings live in `~/.dsh/ssh-remote-workspace/config.json` (0600, local only). Credentials are never passed to agent tools or the remote.
 - Each connection is a single non-reconnecting channel; loss invalidates pending operations without replaying side effects.
 - The helper's SHA-256 is verified after deployment; a mismatch refuses the connection.
 - Writes are allowlisted; the sandbox is a kernel allowlist with fail-closed; outputs carry AEAD seals.
@@ -106,7 +106,7 @@ Per connection (settings page): name, `host` (SSH target), `port`, `identityFile
 ## Development
 
 ```sh
-npm test                          # 32 tests (store / API / plugin mount / client bundle / real-helper e2e)
+npm test                          # 40 tests (store / ssh-auth / API / plugin mount / client bundle / real-helper e2e)
 cd native/dsh-helper && go test   # Go unit tests
 bash scripts/build-helper.sh      # cross-compile linux amd64/arm64
 ```

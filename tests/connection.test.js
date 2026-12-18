@@ -78,6 +78,30 @@ test('HelperConnection completes handshake, exec, and typed errors', async () =>
   await conn.dispose()
 })
 
+test('HelperConnection forwards auth env and ssh args to the process factory', async () => {
+  let seen
+  const conn = new HelperConnection({
+    host: 'fake-host',
+    helperPath: '/opt/dsh-helper',
+    workspace: '/home/me',
+    leaseMs: 60_000,
+    expectedHash: 'a'.repeat(64),
+    sshArgs: ['-o', 'BatchMode=no', '-o', 'StrictHostKeyChecking=accept-new', '-p', '2222'],
+    env: { SSH_ASKPASS_REQUIRE: 'force', DSH_SSH_PASSWORD: 'pw' },
+    spawnSsh: (argv, env) => {
+      seen = { argv, env }
+      return fakeHelper(argv)
+    },
+  })
+  await conn.opened()
+  assert.ok(seen.argv.includes('BatchMode=no'))
+  assert.ok(!seen.argv.includes('BatchMode=yes'))
+  assert.ok(seen.argv.includes('2222'))
+  assert.equal(seen.env.SSH_ASKPASS_REQUIRE, 'force')
+  assert.equal(seen.env.DSH_SSH_PASSWORD, 'pw')
+  await conn.dispose()
+})
+
 test('HelperConnection rejects a digest mismatch', async () => {
   const conn = new HelperConnection({
     host: 'fake-host',

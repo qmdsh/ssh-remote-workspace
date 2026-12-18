@@ -28,6 +28,50 @@ test('normalizeConnection validates required fields', () => {
   assert.match(connection.id, /^c_[0-9a-f]{8}$/)
 })
 
+test('normalizeConnection supports password and private key auth', () => {
+  const pwd = normalizeConnection({ name: 'p', host: 'ubuntu@10.0.0.2', password: 'pw', workspace: '/srv' })
+  assert.equal(pwd.error, undefined)
+  assert.equal(pwd.connection.user, 'ubuntu')
+  assert.equal(pwd.connection.host, '10.0.0.2')
+  assert.equal(pwd.connection.authType, 'password')
+  assert.equal(pwd.connection.password, 'pw')
+  assert.match(normalizeConnection({ name: 'p', host: '10.0.0.2', authType: 'password', workspace: '/srv' }).error, /密码/)
+  assert.match(normalizeConnection({ name: 'p', host: 'root@10.0.0.2', user: 'bad user!', workspace: '/srv' }).error, /用户名/)
+  assert.match(normalizeConnection({ name: 'p', host: '10.0.0.2', authType: 'bogus', workspace: '/srv' }).error, /认证方式/)
+
+  const key = normalizeConnection({
+    name: 'k', host: '10.0.0.3', authType: 'privateKey', privateKeyMode: 'content', privateKeyContent: ' KEY ', workspace: '/srv',
+  })
+  assert.equal(key.connection.authType, 'privateKey')
+  assert.equal(key.connection.privateKeyMode, 'content')
+  assert.equal(key.connection.privateKeyContent, 'KEY')
+  assert.equal(key.connection.password, undefined)
+  assert.match(normalizeConnection({ name: 'k', host: '10.0.0.3', authType: 'privateKey', privateKeyMode: 'content', workspace: '/srv' }).error, /私钥内容/)
+  assert.match(normalizeConnection({ name: 'k', host: '10.0.0.3', authType: 'privateKey', privateKeyMode: 'file', workspace: '/srv' }).error, /私钥文件/)
+
+  const keyFile = normalizeConnection({
+    name: 'k', host: '10.0.0.3', authType: 'privateKey', privateKeyMode: 'file', identityFile: '~/.ssh/id_rsa', workspace: '/srv',
+  })
+  assert.equal(keyFile.connection.identityFile, '~/.ssh/id_rsa')
+  assert.equal(keyFile.connection.privateKeyContent, undefined)
+})
+
+test('editing a connection preserves sshArgs and drops stale credentials', async () => {
+  const dir = await tempDir()
+  const store = new Store({ file: path.join(dir, 'config.json'), workspacesRoot: path.join(dir, 'ws') })
+  const { connection } = await store.upsertConnection({
+    name: 'dev', host: 'dev', workspace: '/srv', sshArgs: ['-o', 'X=1'], authType: 'password', password: 'pw',
+  })
+  const updated = await store.upsertConnection({
+    id: connection.id, name: 'dev', host: 'dev2', workspace: '/srv', authType: 'default',
+  })
+  assert.deepEqual(updated.connection.sshArgs, ['-o', 'X=1'])
+  assert.equal(updated.connection.password, undefined)
+  assert.equal(updated.connection.authType, 'default')
+  const stat = await fs.stat(path.join(dir, 'config.json'))
+  assert.equal(stat.mode & 0o777, 0o600)
+})
+
 test('normalizeRemotePath collapses dot segments', () => {
   assert.equal(normalizeRemotePath('/a/./b/../c/'), '/a/c')
   assert.equal(normalizeRemotePath('/'), '/')
